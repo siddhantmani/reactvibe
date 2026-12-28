@@ -3,7 +3,7 @@ import FluxCTA from './FluxCTA'
 
 function Page() {
     return (
-        <div className='max-w-7xl mx-auto py-5'>
+        <div className='max-w-5xl mx-auto py-5'>
             <FluxCTA />
         </div>
     )

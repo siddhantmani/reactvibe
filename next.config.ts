@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      {
+        source: "/docs/dashboard-systems/finance-overview",
+        destination: "/docs/explore-components",
+        permanent: true
+      },
       // pricing
       {
         source: "/docs/sections/prime",

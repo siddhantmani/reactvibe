@@ -13,6 +13,9 @@ const LinearRevealFont = Bricolage_Grotesque({
 import { motion } from 'framer-motion'
 import Link from 'next/link';
 import { MoveLeft } from 'lucide-react';
+import Separator from '@/components/Docs/Separator';
+import RelatedBlocks from '@/components/RelatedBlocks';
+import { ctaBlocks } from '@/lib/blocks/cta';
 
 function FluxCTAItems() {
     return (
@@ -34,7 +37,7 @@ function FluxCTAItems() {
             <Link href="/docs/blocks/cta">
                 <div className='flex items-center gap-1'>
                     <MoveLeft size={15} />
-                    <p>Back to Call To Action blocks</p>
+                    <p>Back to CTA blocks</p>
                 </div>
             </Link>
             <div className='space-y-3 pt-4'>
@@ -51,6 +54,20 @@ function FluxCTAItems() {
 
             <div className='border-black rounded-2xl'>
                 <FluxCTAItemsPreview />
+            </div>
+            <div className='py-5'>
+                <Separator
+                    direction='horizontal'
+                    className='bg-black/15 dark:bg-white/15 w-full'
+                />
+            </div>
+            <div className=" pb-24">
+                <RelatedBlocks
+                    currentSlug="flux-cta"
+                    blocks={ctaBlocks}
+                    basePath="/docs/blocks/cta"
+                    title="Explore more CTA blocks"
+                />
             </div>
         </motion.div>
     )

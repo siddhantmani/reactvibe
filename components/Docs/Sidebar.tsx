@@ -61,9 +61,9 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
                 <button onClick={onItemClick} className='pb-4' >
                     <Link href="/docs/explore-components">
                         <div className='flex items-center space-x-2 p-[6px] dark:text-gray-200 hover:bg-[#f3f1f1] dark:hover:bg-[#323232] rounded-md w-fit hover:text-black px-3'>
-                            <p className={`${LinearRevealFont.className} text-[17px] whitespace-nowrap`}>Explore Components</p>
+                            <p className={`${LinearRevealFont.className} text-[17px] whitespace-nowrap`}>What's New</p>
                             <Badge>
-                                Updated
+                                73 NEW
                             </Badge>
                         </div>
                     </Link>
@@ -72,10 +72,6 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
                     <Link href="/docs/dark-mode">
                         <div className='flex items-center space-x-2 p-[6px] dark:text-gray-200 hover:bg-[#f3f1f1] dark:hover:bg-[#323232] rounded-md w-fit hover:text-black px-3'>
                             <p className={`${LinearRevealFont.className} text-[17px] whitespace-nowrap`}>Dark Mode</p>
-                            <Badge>
-                                NEW
-                            </Badge>
-                            { <PingtoNew size={7} />}
 
                         </div>
                     </Link>

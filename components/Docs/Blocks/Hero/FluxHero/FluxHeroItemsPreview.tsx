@@ -11,6 +11,7 @@ import FluxHeroPreview from './FluxHeroPreview';
 import FluxHeroPreviewSourceCode from './FluxHeroPreviewSourceCode';
 import RelatedBlocks from '@/components/RelatedBlocks';
 import { heroBlocks } from '@/lib/blocks/hero';
+import Separator from '@/components/Docs/Separator';
 
 function FluxHeroItemsPreview() {
     const [selectedIndex, setSelectedIndex] = useState(0);
@@ -55,7 +56,7 @@ function FluxHeroItemsPreview() {
                     <TabPanel
                         static
                         hidden={selectedIndex !== 0}
-                        className="border border-black/20 dark:border-white/20 rounded-2xl relative h-[850px] bg-white dark:bg-[#0b0b0b]"
+                        className="rounded-2xl relative h-[850px] bg-white dark:bg-[#0b0b0b]"
                     >
 
                         <SpotlightBackground className="rounded-2xl z-0" spotlightSize={180} />
@@ -74,7 +75,14 @@ function FluxHeroItemsPreview() {
                 </TabPanels>
             </TabGroup>
 
-            <div className="max-w-7xl mx-auto pb-24">
+            <div className='py-10'>
+                <Separator
+                    direction='horizontal'
+                    className='bg-black/15 dark:bg-white/15 w-full'
+                />
+            </div>
+
+            <div className="pb-24">
                 <RelatedBlocks
                     currentSlug="flux-hero"
                     blocks={heroBlocks}

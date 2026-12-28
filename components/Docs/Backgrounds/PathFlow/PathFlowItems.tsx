@@ -1,22 +1,9 @@
 "use client"
 
 import LinearReveal from '@/components/LinearReveal'
-import { Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
-import React from 'react'
 import PathFlowItemsPreview from './PathFlowItemsPreview';
-import Link from 'next/link';
-
-const LinearRevealFont = Bricolage_Grotesque({
-    weight: '700',
-    subsets: ['latin']
-});
-
-const CreditFont = JetBrains_Mono({
-    weight: '300',
-    subsets: ['latin']
-});
-
 import { motion } from 'framer-motion'
+import { titleFont } from '@/lib/fonts';
 
 function PathFlowItems() {
     return (
@@ -38,7 +25,7 @@ function PathFlowItems() {
             <div className='space-y-3'>
                 <LinearReveal
                     as={'h1'}
-                    className={`${LinearRevealFont.className} text-5xl`}
+                    className={`${titleFont.className} font-[700] text-5xl`}
                     Text='Path Flow'
                 />
 
@@ -50,12 +37,7 @@ function PathFlowItems() {
             <div className='border-black rounded-2xl'>
                 <PathFlowItemsPreview />
             </div>
-            <div className={`${CreditFont.className} flex items-center gap-1 dark:text-white text-black text-xs pt-3`} >
-                <p>Credit: Subsence landing page UI designed by</p>
-                <Link href="https://x.com/grigoryzero" target='_blank'>
-                    <p className='underline underline-offset-2'>Grigory Zero</p>
-                </Link>
-            </div>
+
         </motion.div>
     )
 }

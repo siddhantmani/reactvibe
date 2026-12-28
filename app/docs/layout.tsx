@@ -1,8 +1,6 @@
-import PopupPreview from "@/components/Docs/Components/Popup/PopupPreview";
 import Footer from "@/components/Docs/Footer";
 import ForSiedebarProvider from "@/components/Docs/ForSiedebarProvider";
 import NavbarDashboard from "@/components/Docs/NavbarDashboard";
-import SupportPopupGate from "@/components/SupportPopupGate";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { Metadata } from "next";
@@ -58,7 +56,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
             <div className="flex min-h-dvh flex-col">
                 {/* NAVBAR */}
-                <div className="sticky top-0 z-50 px-4 py-2">
+                <div className="sticky top-0 z-50 px-2 py-2">
                     <NavbarDashboard />
                 </div>
 
@@ -78,12 +76,9 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                         </main>
 
                         <Footer />
-
-                        <SupportPopupGate />
-
                     </div>
                 </div>
-                
+
                 <Toaster
                     position="top-center"
                     className="!z-[99999]"

@@ -10,7 +10,6 @@ export interface PricingBlock {
     description: string;
     preview: React.ComponentType<{ preview?: boolean }>;
     badge?: string;
-    tags: string[];
     createdAt: string;
 }
 
@@ -20,8 +19,7 @@ export const pricingBlocks: PricingBlock[] = [
         slug: "prime",
         description: "A responsive SaaS pricing component with monthly/yearly billing, subscription plans, and built-in dark mode support.",
         preview: Prime,
-        badge: "NEW",
-        tags: ["Monthly/Yearly Toggle", "Featured Dark Card", "SaaS"],
+        badge: "",
         createdAt: "2026-7-29",
     },
     {
@@ -29,8 +27,7 @@ export const pricingBlocks: PricingBlock[] = [
         slug: "aurora-pricing",
         description: "A clean SaaS pricing section with three pricing tiers, monthly/yearly billing, a featured plan, and built-in dark mode support.",
         preview: Page,
-        badge: "UPDATED",
-        tags: ["Monthly/Yearly Toggle", "Gradient Highlight", "Popular Badge"],
+        badge: "",
         createdAt: "2026-7-29",
     },
     {
@@ -38,8 +35,7 @@ export const pricingBlocks: PricingBlock[] = [
         slug: "nova-pricing",
         description: "A three-tier subscription pricing component with monthly/yearly billing, a highlighted popular plan, and dark mode support.",
         preview: page,
-        badge: "UPDATED",
-        tags: ["Monthly/Yearly Toggle", "Multi-Tier Grid", "Dark Center Card"],
+        badge: "",
         createdAt: "2026-7-29",
     },
     {
@@ -47,8 +43,7 @@ export const pricingBlocks: PricingBlock[] = [
         slug: "zenith",
         description: "A reusable React SaaS pricing section with monthly/yearly billing, subscription plans, responsive cards, and dark mode support.",
         preview: zenithPage,
-        badge: "UPDATED",
-        tags: ["Monthly/Yearly Toggle", "Minimalist Card", "Popular Badge"],
+        badge: "",
         createdAt: "2026-7-29",
     }
 ];

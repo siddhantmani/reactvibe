@@ -10,7 +10,7 @@ import { builtWithSpotlight } from "@/lib/builtWithSpotlight";
 
 function BuiltWithSpotlight() {
     return (
-        <div className="space-y-8 max-w-7xl mx-auto px-2">
+        <div className="space-y-8 px-2">
             <motion.div
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 whileInView={{ opacity: 1, filter: "blur(0px)" }}

@@ -36,6 +36,9 @@ function MultiColor() {
         ["#050505", "#0A0909", "#171414"],
     ];
 
+    // Keeps any index inside 0..length-1, even when the spring dips below 0
+    const wrap = (n: number) => ((n % gradients.length) + gradients.length) % gradients.length
+
     // RGB color blending function
     const mix = (start: string, end: string, progress: number) => {
         const s = parseInt(start.slice(1), 16)
@@ -55,9 +58,10 @@ function MultiColor() {
     // Background and Button color interpolation
     const background = useTransform([smoothAngle, smoothIndex], (values: number[]) => {
         const [a, i] = values
-        const index = Math.floor(i) % gradients.length
-        const nextIndex = (index + 1) % gradients.length
-        const t = i - Math.floor(i)
+        const safe = Number.isFinite(i) ? i : 0
+        const index = wrap(Math.floor(safe))
+        const nextIndex = wrap(index + 1)
+        const t = safe - Math.floor(safe)
 
         const [c1a, c2a, c3a] = gradients[index]
         const [c1b, c2b, c3b] = gradients[nextIndex]
@@ -70,9 +74,11 @@ function MultiColor() {
     })
 
     const buttonBackground = useTransform(smoothIndex, (i: number) => {
-        const index = Math.floor(i) % gradients.length
-        const nextIndex = (index + 1) % gradients.length
-        const t = i - Math.floor(i)
+        const safe = Number.isFinite(i) ? i : 0
+        const index = wrap(Math.floor(safe))
+        const nextIndex = wrap(index + 1)
+        const t = safe - Math.floor(safe)
+
         const [c1a, c2a, c3a] = gradients[index]
         const [c1b, c2b, c3b] = gradients[nextIndex]
 
@@ -85,17 +91,22 @@ function MultiColor() {
 
     // Animations
     useEffect(() => {
-        animate(angle, 360, {
+        const angleAnim = animate(angle, 360, {
             duration: 12,
             ease: "linear",
             repeat: Infinity,
         })
 
-        animate(colorIndex, gradients.length, {
+        const colorAnim = animate(colorIndex, gradients.length, {
             duration: gradients.length * 6,
             ease: "linear",
             repeat: Infinity,
         })
+
+        return () => {
+            angleAnim.stop()
+            colorAnim.stop()
+        }
     }, [angle, colorIndex, gradients.length])
 
     return (

@@ -10,7 +10,6 @@ export const metadata: Metadata = {
         "Build React Progress Lists for dashboards, project progress tracking, status lists, and goal tracking. Free and customizable.",
 }
 
-
 function ProgressOverviewList() {
     return (
         <div>

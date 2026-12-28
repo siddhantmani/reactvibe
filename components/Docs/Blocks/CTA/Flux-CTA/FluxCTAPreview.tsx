@@ -3,7 +3,7 @@ import FluxCTACode from './FluxCTACode'
 
 function FluxCTAPreview() {
     return (
-        <div>
+        <div className='max-w-5xl mt-15 mx-auto'>
             <FluxCTACode />
         </div>
     )

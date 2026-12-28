@@ -6,10 +6,14 @@ import Link from "@/components/HoverPrefetchLink"
 import { PreviewCanvas } from "@/components/PreviewCanvas";
 import { ArrowUpRight } from "lucide-react";
 import { widgetBlocks } from "@/lib/dashboardUi/widget";
+import { InViewPreview } from "@/components/Preview/InViewPreview";
+
+// Cards per row on the widest layout (xl:grid-cols-3), used to stagger each row left to right
+const COLUMNS = 3;
 
 function Widget() {
     return (
-        <div className="space-y-10 max-w-7xl mx-auto px-2">
+        <div className="space-y-10 max-w-[90%] mx-auto px-2">
             <motion.div
                 initial={{ opacity: 0, filter: "blur(3px)" }}
                 whileInView={{ opacity: 1, filter: "blur(0px)" }}
@@ -34,15 +38,16 @@ function Widget() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
                 {widgetBlocks.map((block, index) => {
                     const Preview = block.preview;
+                    const column = index % COLUMNS;
 
                     return (
                         <motion.div
                             key={block.slug}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
+                            viewport={{ once: true, amount: 0.2 }}
                             transition={{
-                                delay: index * 0.05,
+                                delay: column * 0.12,
                                 duration: 0.45,
                             }}
                         >
@@ -52,14 +57,16 @@ function Widget() {
                             >
                                 <div className="overflow-hidden  rounded-2xl border border-border bg-background transition-all duration-300 hover:border-neutral-500 p-2">
 
-                                    {/* Preview */}
+                                    {/* Preview: only mounted while on screen */}
                                     <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-neutral-50/50 dark:bg-[#020202] border">
 
-                                        <PreviewCanvas>
-                                            <div className="w-full h-full">
-                                                <Preview preview />
-                                            </div>
-                                        </PreviewCanvas>
+                                        <InViewPreview delay={column * 150 + 200}>
+                                            <PreviewCanvas>
+                                                <div className="w-full h-full">
+                                                    <Preview preview />
+                                                </div>
+                                            </PreviewCanvas>
+                                        </InViewPreview>
 
                                         <div className="absolute right-3 top-1 flex p-[5px] items-center justify-center rounded-full bg-black/40 opacity-0 backdrop-blur transition group-hover:opacity-100">
                                             <ArrowUpRight size={16} className="text-white" />
@@ -86,19 +93,6 @@ function Widget() {
                                             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                                                 {block.description}
                                             </p>
-
-                                        </div>
-
-                                        <div className="flex flex-wrap gap-2">
-
-                                            {block.tags?.map((tag: string) => (
-                                                <span
-                                                    key={tag}
-                                                    className="rounded-full capitalize border px-2 py-1 text-xs text-muted-foreground"
-                                                >
-                                                    {tag}
-                                                </span>
-                                            ))}
 
                                         </div>
 

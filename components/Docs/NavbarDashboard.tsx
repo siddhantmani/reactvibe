@@ -24,8 +24,8 @@ function NavbarDashboard() {
             <div>
                 <button className='pb-0' >
                     <Link href="/">
-                        <div className='flex items-center gap-3'>
-                            <div className='scale-[52%] '>
+                        <div className='flex items-center gap-1'>
+                            <div className='scale-[50%] '>
                                 <ReactVibeLogo />
                             </div>
                             <motion.div

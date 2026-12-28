@@ -44,7 +44,7 @@ const LiquidGlassMicro: React.FC = () => {
 
 function WhatsNew() {
     return (
-        <Link href="/docs/motion/overview">
+        <Link href="/docs/explore-components">
             <div
                 className="
                     relative flex items-center space-x-5
@@ -86,7 +86,7 @@ function WhatsNew() {
                 <LinearReveal
                     className={`${NewComponent.className} text-[16px] cursor-pointer`}
                     as="label"
-                    Text="Motion  →"
+                    Text="Explore 73 new  →"
                 />
             </div>
         </Link>

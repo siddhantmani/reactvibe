@@ -9,7 +9,6 @@ import { ArrowUpRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { PreviewCanvas } from "@/components/PreviewCanvas"
 
-import FinanceOverview from "@/public/Dashboard-Systems/FinanceOverview/FinanceOverview"
 import PerformanceTrendCharPreview from "@/public/Dashboard-UI/Chart/PerformanceTrendChart/Preview"
 import ZenithPreview from "@/public/Blocks/Pricing/Zenith/Page"
 import BranchFlowPreview from "@/public/Motion/BranchFlow/Preview"
@@ -31,13 +30,6 @@ const categories = [
             "Animated backgrounds, gradients, particles, and interactive visual effects.",
         link: "/docs/backgrounds/rising-lines",
         preview: <RisingLinesPreview />,
-    },
-    {
-        title: "Dashboard Systems",
-        description:
-            "Complete finance, reporting, budgeting, investment, and analytics dashboards.",
-        link: "/docs/dashboard-systems/finance-overview",
-        preview: <FinanceOverview preview />,
     },
     {
         title: "Dashboard UI",

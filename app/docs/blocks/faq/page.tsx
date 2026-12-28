@@ -92,18 +92,7 @@ function FAQ() {
 
                                         </div>
 
-                                        <div className="flex flex-wrap gap-2">
-
-                                            {block.tags?.map((tag: string) => (
-                                                <span
-                                                    key={tag}
-                                                    className="rounded-full border px-2 py-1 text-xs text-muted-foreground"
-                                                >
-                                                    {tag}
-                                                </span>
-                                            ))}
-
-                                        </div>
+                          
 
                                     </div>
 

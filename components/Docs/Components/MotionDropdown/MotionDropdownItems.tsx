@@ -7,7 +7,6 @@ import MotionDropdownItemsPreview from './MotionDropdownItemsPreview';
 import { motion } from 'framer-motion'
 import TablePorpsForMotionDropdownItems from './TablePorpsForMotionDropdownItems';
 import Separator from '../../Separator';
-import BuiltWithMotionDropdown from './BuiltWithMotionDropdown';
 
 const OrbitFontFont = Bricolage_Grotesque({
     weight: '700',
@@ -52,9 +51,6 @@ function MotionDropdownItems() {
                 direction='horizontal'
                 className='bg-black/15 dark:bg-white/15'
             />
-            <div>
-                <BuiltWithMotionDropdown />
-            </div>
         </motion.div>
     )
 }

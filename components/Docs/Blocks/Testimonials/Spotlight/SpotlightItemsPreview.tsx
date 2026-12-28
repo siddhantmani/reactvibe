@@ -77,7 +77,7 @@ function SpotlightItemsPreview() {
                 </TabPanels>
             </TabGroup>
 
-            <div className="max-w-7xl mx-auto pb-24">
+            <div className="pb-24">
                 <RelatedBlocks
                     currentSlug="spotlight"
                     blocks={testimonialsBlocks}

@@ -1,7 +1,5 @@
 "use client"
 import { useRef, useState } from 'react'
-
-import { motion } from "framer-motion"
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
 import { Code, Eye } from 'lucide-react';
 import RefrashContent from '../../../RefrashContent';
@@ -76,7 +74,7 @@ function ProgressOverviewListItemsPreview() {
                 </TabPanels>
             </TabGroup>
 
-            <div className="max-w-7xl mx-auto pb-24">
+            <div className="pb-24">
                 <RelatedBlocks
                     currentSlug="progress-overview-list"
                     blocks={listBlocks}

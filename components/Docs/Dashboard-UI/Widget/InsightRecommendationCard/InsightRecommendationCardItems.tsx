@@ -1,18 +1,12 @@
 "use client"
 import { motion } from 'framer-motion'
 
-
 import LinearReveal from '@/components/LinearReveal'
-import React from 'react'
-import { Bricolage_Grotesque } from 'next/font/google';
+
 import InsightRecommendationCardItemsPreview from './InsightRecommendationCardItemsPreview';
 import Link from 'next/link';
 import { MoveLeft } from 'lucide-react';
-
-const LinearRevealFont = Bricolage_Grotesque({
-    weight: '700',
-    subsets: ['latin']
-});
+import { titleFont } from '@/lib/fonts';
 
 
 function InsightRecommendationCardItems() {
@@ -43,7 +37,7 @@ function InsightRecommendationCardItems() {
             <div className='space-y-3 pt-4'>
                 <LinearReveal
                     as={'h1'}
-                    className={`${LinearRevealFont.className} text-xl md:text-4xl xl:text-5xl`}
+                    className={`${titleFont.className} font-[700] text-xl md:text-4xl xl:text-5xl`}
                     Text='Insight Recommendation Card'
                 />
 

@@ -6,10 +6,13 @@ import Link from "@/components/HoverPrefetchLink"
 import { PreviewCanvas } from "@/components/PreviewCanvas";
 import { ArrowUpRight } from "lucide-react";
 import { ctaBlocks } from "@/lib/blocks/cta";
+import { InViewPreview } from "@/components/Preview/InViewPreview";
+
+const COLUMNS = 3;
 
 function CTA() {
     return (
-        <div className="space-y-10 max-w-7xl mx-auto px-2">
+        <div className="space-y-10 max-w-[90%] mx-auto px-2">
             <motion.div
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 whileInView={{ opacity: 1, filter: "blur(0px)" }}
@@ -34,6 +37,7 @@ function CTA() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
                 {ctaBlocks.map((block, index) => {
                     const Preview = block.preview;
+                    const column = index % COLUMNS;
 
                     return (
                         <motion.div
@@ -55,11 +59,13 @@ function CTA() {
                                     {/* Preview */}
                                     <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-neutral-50/50 dark:bg-[#020202] border">
 
-                                        <PreviewCanvas>
-                                            <div className="w-full h-full">
-                                                <Preview preview />
-                                            </div>
-                                        </PreviewCanvas>
+                                        <InViewPreview delay={column * 150 + 200}>
+                                            <PreviewCanvas>
+                                                <div className="w-full h-full">
+                                                    <Preview preview />
+                                                </div>
+                                            </PreviewCanvas>
+                                        </InViewPreview>
 
                                         <div className="absolute right-3 top-1 flex p-[5px] items-center justify-center rounded-full bg-black/40 opacity-0 backdrop-blur transition group-hover:opacity-100">
                                             <ArrowUpRight size={16} className="text-white" />
@@ -88,20 +94,6 @@ function CTA() {
                                             </p>
 
                                         </div>
-
-                                        <div className="flex flex-wrap gap-2">
-
-                                            {block.tags?.map((tag: string) => (
-                                                <span
-                                                    key={tag}
-                                                    className="rounded-full border px-2 py-1 text-xs text-muted-foreground"
-                                                >
-                                                    {tag}
-                                                </span>
-                                            ))}
-
-                                        </div>
-
                                     </div>
 
                                 </div>

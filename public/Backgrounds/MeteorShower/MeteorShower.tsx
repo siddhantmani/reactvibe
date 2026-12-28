@@ -1,0 +1,584 @@
+"use client";
+
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
+
+// Types and default values
+export type MeteorShowerTheme = "auto" | "light" | "dark";
+
+// Page colors behind the sky: light, and dark when <html> has the .dark class
+export const defaultMeteorShowerBackgrounds = {
+    light: "#fafafa",
+    dark: "#050506",
+};
+
+export interface MeteorShowerProps {
+    children?: ReactNode; // Your hero content, drawn above the sky
+    accentColor?: string; // Color of the meteor tails and their glow
+    theme?: MeteorShowerTheme; // "auto" follows the .dark class on <html>, or force "light" / "dark"
+
+    // Meteors
+    speed?: number; // 1 = normal; 0.5 = slow drift, 2 = fast
+    meteorCount?: number; // How many meteors are in the sky at once
+    direction?: "left" | "right"; // Which way the meteors travel sideways
+    flow?: "down" | "up"; // "down" falls from the top, "up" rises from the bottom
+    angle?: number; // How steep the path is, in degrees from the horizon (5 to 175; 90 = straight)
+    curve?: number; // How much their paths bend, 0 = straight lines
+    tailLength?: number; // Length of the tails, 0.05 to 3
+    meteorSize?: number; // Thickness of the tails and size of the heads, 0.5 to 2
+    brightness?: number; // Overall brightness of the meteors, 0.2 to 2
+    showHeads?: boolean; // Glowing heads at the front of each meteor
+    showTrailGlow?: boolean; // Soft wide glow around each tail
+
+    // Stars
+    showStars?: boolean; // Still stars in the background
+    starCount?: number; // How many stars
+    twinkle?: boolean; // Stars gently brighten and dim
+
+    // Finish
+    showCornerGlow?: boolean; // Soft accent glow in the top-right corner, where the meteors come from
+    showGrain?: boolean; // Fine film grain over everything
+    showVeil?: boolean; // Soft shade behind the center so text stays readable
+    backgroundColor?: string; // Overrides the page color (#fafafa light, #050506 dark)
+
+    // Layout
+    minHeight?: number | string; // Minimum height of the section
+    height?: number | string; // Fixed height, e.g. 760 or "100dvh"
+    quality?: number; // Max pixel ratio the canvas draws at; lower is lighter on the GPU
+    paused?: boolean; // Freeze the sky on the current frame
+    animateIn?: boolean; // Blur-in entrance on first view
+    className?: string; // Extra classes on the section
+    contentClassName?: string; // Extra classes on the content wrapper
+}
+
+// Shaders
+
+// Each meteor travels a gently curved path across the screen. The tail is a strip of triangles
+// drawn twice: once wide and faint for the glow, once thin for the bright streak.
+const TAIL_VS = `
+#ifndef WIDE
+#define WIDE 1.0
+#endif
+
+precision highp float;
+uniform float uTime; uniform vec2 uRes; uniform float uDpr;
+uniform vec3 uAccent; uniform vec3 uHi; uniform vec3 uHot; uniform float uDark;
+uniform vec2 uDir; uniform float uCurve; uniform float uTail; uniform float uSize; uniform float uBright;
+#define DIR uDir
+// position along a gently curved path; s is distance from the middle, in device px
+vec2 cometPath(float lane, float s) {
+vec2 n = vec2(-DIR.y, DIR.x);
+float k = 0.000055 / uDpr * uCurve;
+return 0.5 * uRes + n * lane + DIR * s + n * k * s * s;
+}
+vec2 cometTangent(float s) {
+vec2 n = vec2(-DIR.y, DIR.x);
+float k = 0.000055 / uDpr * uCurve;
+return normalize(DIR + n * 2.0 * k * s);
+}
+void cometState(vec4 c, out float lane, out float sHead, out float tailLen, out float fade, out float bright) {
+float depth = c.w;
+float diag = length(uRes);
+float speed = mix(0.075, 0.3, depth) * (0.8 + 0.4 * c.y);
+tailLen = mix(0.07, 0.3, depth) * diag * (0.7 + 0.6 * c.y) * uTail;
+float travel = 1.45 + tailLen / diag;
+float p = fract(uTime * speed / travel + c.z);
+sHead = (p - 0.5) * travel * diag;
+lane = (c.x - 0.5) * diag * 1.2;
+fade = smoothstep(0.0, 0.06, p) * smoothstep(1.0, 0.9, p);
+bright = mix(0.3, 1.0, depth) * uBright;
+}
+
+attribute vec4 aC;
+attribute vec2 aU;
+varying float vU; varying float vSide; varying float vB;
+void main() {
+float lane, sHead, tailLen, fade, bright;
+cometState(aC, lane, sHead, tailLen, fade, bright);
+float s = sHead - aU.x * tailLen;
+vec2 P = cometPath(lane, s);
+vec2 T = cometTangent(s);
+vec2 N = vec2(-T.y, T.x);
+float w = (mix(0.7, 3.0, aC.w) * pow(1.0 - aU.x, 1.2) + 0.35) * uDpr * WIDE * uSize;
+P += N * w * aU.y;
+gl_Position = vec4(P.x / uRes.x * 2.0 - 1.0, 1.0 - P.y / uRes.y * 2.0, 0.0, 1.0);
+vU = aU.x; vSide = aU.y; vB = bright * fade;
+}
+`;
+
+const TAIL_FS = `
+precision mediump float;
+#ifndef WIDE
+#define WIDE 1.0
+#endif
+uniform vec3 uAccent; uniform vec3 uHi; uniform vec3 uHot; uniform float uDark;
+varying float vU; varying float vSide; varying float vB;
+void main() {
+float across = 1.0 - vSide * vSide;
+float along = pow(1.0 - vU, 1.9);
+vec3 tint = mix(uHi, uAccent, smoothstep(0.04, 0.45, vU));
+vec3 col = mix(uHot, tint, smoothstep(0.0, 0.07, vU));
+float a = min(along * across * vB, 1.0) * mix(0.8, 0.95, uDark) * (WIDE > 1.5 ? 0.16 : 1.0);
+if (WIDE > 1.5) col = mix(uAccent, uHi, 0.3);
+gl_FragColor = vec4(col * a, a);
+}
+`;
+
+const HEAD_VS = `
+precision highp float;
+uniform float uTime; uniform vec2 uRes; uniform float uDpr;
+uniform vec3 uAccent; uniform vec3 uHi; uniform vec3 uHot; uniform float uDark;
+uniform vec2 uDir; uniform float uCurve; uniform float uTail; uniform float uSize; uniform float uBright;
+#define DIR uDir
+// position along a gently curved path; s is distance from the middle, in device px
+vec2 cometPath(float lane, float s) {
+vec2 n = vec2(-DIR.y, DIR.x);
+float k = 0.000055 / uDpr * uCurve;
+return 0.5 * uRes + n * lane + DIR * s + n * k * s * s;
+}
+vec2 cometTangent(float s) {
+vec2 n = vec2(-DIR.y, DIR.x);
+float k = 0.000055 / uDpr * uCurve;
+return normalize(DIR + n * 2.0 * k * s);
+}
+void cometState(vec4 c, out float lane, out float sHead, out float tailLen, out float fade, out float bright) {
+float depth = c.w;
+float diag = length(uRes);
+float speed = mix(0.075, 0.3, depth) * (0.8 + 0.4 * c.y);
+tailLen = mix(0.07, 0.3, depth) * diag * (0.7 + 0.6 * c.y) * uTail;
+float travel = 1.45 + tailLen / diag;
+float p = fract(uTime * speed / travel + c.z);
+sHead = (p - 0.5) * travel * diag;
+lane = (c.x - 0.5) * diag * 1.2;
+fade = smoothstep(0.0, 0.06, p) * smoothstep(1.0, 0.9, p);
+bright = mix(0.3, 1.0, depth) * uBright;
+}
+
+attribute vec4 aC;
+varying float vB; varying float vDepth;
+void main() {
+float lane, sHead, tailLen, fade, bright;
+cometState(aC, lane, sHead, tailLen, fade, bright);
+vec2 P = cometPath(lane, sHead);
+gl_Position = vec4(P.x / uRes.x * 2.0 - 1.0, 1.0 - P.y / uRes.y * 2.0, 0.0, 1.0);
+gl_PointSize = mix(8.0, 44.0, aC.w * aC.w) * uDpr * uSize;
+vB = bright * fade; vDepth = aC.w;
+}
+`;
+
+const HEAD_FS = `
+precision mediump float;
+uniform vec3 uAccent; uniform vec3 uHi; uniform vec3 uHot; uniform float uDark;
+varying float vB; varying float vDepth;
+void main() {
+vec2 q = gl_PointCoord - 0.5;
+float r2 = dot(q, q) * 4.0;
+float core = exp(-r2 * 38.0);
+float halo = exp(-r2 * 5.0) * (1.0 - smoothstep(0.7, 1.0, r2));
+vec3 col = uHot * core * 1.5 + mix(uHi, uAccent, 0.5) * halo * 0.7;
+float a = (core * 1.2 + halo * 0.5) * vB * mix(0.75, 1.0, uDark);
+gl_FragColor = vec4(col * vB * mix(0.75, 1.0, uDark), a);
+}
+`;
+
+const STAR_VS = `
+precision highp float;
+attribute vec4 aS;
+uniform float uTime; uniform float uDpr; uniform float uDark; uniform float uTwinkle;
+varying float vA;
+void main() {
+gl_Position = vec4(aS.x * 2.0 - 1.0, aS.y * 2.0 - 1.0, 0.0, 1.0);
+float tw = mix(1.0, 0.5 + 0.5 * sin(uTime * (0.6 + aS.w * 2.0) + aS.z * 60.0), uTwinkle);
+gl_PointSize = (0.8 + aS.z * 1.3) * uDpr;
+vA = (0.05 + 0.4 * aS.z * aS.z) * (0.4 + 0.6 * tw) * mix(0.6, 1.0, uDark);
+}
+`;
+
+const STAR_FS = `
+precision mediump float;
+uniform vec3 uInk;
+varying float vA;
+void main() { vec2 q = gl_PointCoord - 0.5; float a = vA * smoothstep(0.5, 0.1, length(q)); gl_FragColor = vec4(uInk * a, a); }
+`;
+
+// Helpers
+
+type RGB = [number, number, number];
+
+// Reads any CSS color (hex, rgb(), named) into 0..1 channels
+function parseColor(input: string): RGB {
+    const hex = input.trim().replace("#", "");
+    if (/^[0-9a-f]{3}$/i.test(hex)) return [0, 1, 2].map((i) => parseInt(hex[i] + hex[i], 16) / 255) as RGB;
+    if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB;
+    if (typeof document !== "undefined") {
+        const ctx = document.createElement("canvas").getContext("2d");
+        if (ctx) {
+            ctx.fillStyle = "#8b5cf6";
+            ctx.fillStyle = input;
+            const v = ctx.fillStyle;
+            if (v.startsWith("#")) return parseColor(v);
+            const m = v.match(/[\d.]+/g);
+            if (m) return [Number(m[0]) / 255, Number(m[1]) / 255, Number(m[2]) / 255];
+        }
+    }
+    return [0.545, 0.361, 0.965];
+}
+
+const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+
+// Dark mode lights the meteors up toward white; light mode inks them darker so they read on a pale page
+function paletteFor(accent: string, dark: boolean) {
+    const A = parseColor(accent);
+    // A very light accent (like white) would vanish on a pale page, so light mode inks it darker
+    const lum = 0.2126 * A[0] + 0.7152 * A[1] + 0.0722 * A[2];
+    const ink = Math.max(0, (lum - 0.6) / 0.4) * 0.5;
+    return dark
+        ? { uAccent: A, uHi: mix(A, [1, 1, 1], 0.55), uHot: [1, 0.97, 0.99] as RGB, uInk: [1, 1, 1] as RGB, uDark: 1 }
+        : { uAccent: mix(A, [0, 0, 0], 0.08 + ink), uHi: mix(A, [0, 0, 0], 0.3 + ink * 0.6), uHot: mix(A, [0, 0, 0], 0.55 + ink * 0.3), uInk: [0.09, 0.09, 0.11] as RGB, uDark: 0 };
+}
+
+// Seeded random so the sky looks the same on every load
+function seeded(seed: number) {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let x = a;
+        x = Math.imul(x ^ (x >>> 15), x | 1);
+        x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+const GRAIN =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E\")";
+
+const STILL_TIME = 22; // The frame shown with reduced motion
+
+// "auto" follows the .dark class on <html>, the same switch Tailwind's dark: classes use
+function useIsDark(theme: MeteorShowerTheme) {
+    const [dark, setDark] = useState(theme === "dark");
+    useEffect(() => {
+        if (theme !== "auto") {
+            setDark(theme === "dark");
+            return;
+        }
+        const root = document.documentElement;
+        const read = () => setDark(root.classList.contains("dark"));
+        read();
+        const mo = new MutationObserver(read);
+        mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+        return () => mo.disconnect();
+    }, [theme]);
+    return dark;
+}
+
+// Component
+
+type Layer = {
+    p: WebGLProgram;
+    uniforms: Record<string, WebGLUniformLocation | null>;
+    attribs: { loc: number; buf: WebGLBuffer; size: number }[];
+    mode: number;
+    count: number;
+    kind: "stars" | "glow" | "tail" | "heads";
+};
+
+export default function MeteorShower({
+    children,
+    accentColor = "#ffffff",
+    theme = "auto",
+    speed = 1,
+    meteorCount = 570,
+    direction = "left",
+    flow = "down",
+    angle = 80,
+    curve = 0,
+    tailLength = 0.3,
+    meteorSize = 1,
+    brightness = 1,
+    showHeads = true,
+    showTrailGlow = true,
+    showStars = true,
+    starCount = 650,
+    twinkle = true,
+    showCornerGlow = true,
+    showGrain = true,
+    showVeil = false,
+    backgroundColor,
+    minHeight = 940,
+    height,
+    quality = 1.5,
+    paused = false,
+    animateIn = true,
+    className = "",
+    contentClassName = "",
+}: MeteorShowerProps) {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const reduceMotion = useReducedMotion();
+    const isDark = useIsDark(theme);
+    const forced = theme !== "auto";
+    const [glFailed, setGlFailed] = useState(false);
+
+    // Live values the render loop reads without restarting WebGL
+    const settings = { palette: paletteFor(accentColor, isDark), speed, direction, flow, angle, curve, tailLength, meteorSize, brightness, showHeads, showTrailGlow, showStars, twinkle, paused, quality };
+    const live = useRef(settings);
+    live.current = settings;
+    const redraw = useRef<() => void>(() => { });
+    useEffect(() => redraw.current(), [accentColor, isDark, speed, direction, flow, angle, curve, tailLength, meteorSize, brightness, showHeads, showTrailGlow, showStars, twinkle, paused]);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+        if (!gl) {
+            setGlFailed(true);
+            return;
+        }
+
+        const compile = (type: number, src: string) => {
+            const s = gl.createShader(type)!;
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+            return s;
+        };
+        const buffers: WebGLBuffer[] = [];
+        const layer = (kind: Layer["kind"], vs: string, fs: string, attribs: Record<string, [Float32Array, number]>, mode: number, count: number): Layer => {
+            const p = gl.createProgram()!;
+            gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+            gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+            gl.linkProgram(p);
+            const uniforms: Record<string, WebGLUniformLocation | null> = {};
+            const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
+            for (let i = 0; i < n; i++) {
+                const info = gl.getActiveUniform(p, i);
+                if (info) uniforms[info.name] = gl.getUniformLocation(p, info.name);
+            }
+            const list = Object.entries(attribs).map(([name, [data, size]]) => {
+                const buf = gl.createBuffer()!;
+                buffers.push(buf);
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+                return { loc: gl.getAttribLocation(p, name), buf, size };
+            });
+            return { p, uniforms, attribs: list, mode, count, kind };
+        };
+
+        // Meteors: most are far away (small, slow, dim); a few pass close and bright
+        const rand = seeded(1337);
+        const N = Math.max(0, Math.round(meteorCount));
+        const SEG = 22;
+        const close = Math.round(N * 0.053);
+        const aC = new Float32Array(N * SEG * 6 * 4);
+        const aU = new Float32Array(N * SEG * 6 * 2);
+        const hC = new Float32Array(N * 4);
+        let k = 0;
+        for (let i = 0; i < N; i++) {
+            const depth = i < close ? 0.82 + rand() * 0.18 : Math.pow(rand(), 1.5) * 0.85;
+            const c = [rand(), rand(), rand(), depth];
+            hC.set(c, i * 4);
+            for (let j = 0; j < SEG; j++) {
+                const u0 = Math.pow(j / SEG, 1.35);
+                const u1 = Math.pow((j + 1) / SEG, 1.35);
+                const verts = [[u0, -1], [u0, 1], [u1, -1], [u1, -1], [u0, 1], [u1, 1]];
+                for (const v of verts) {
+                    aC.set(c, k * 4);
+                    aU.set(v, k * 2);
+                    k++;
+                }
+            }
+        }
+        const S = Math.max(0, Math.round(starCount));
+        const st = new Float32Array(S * 4);
+        for (let i = 0; i < S; i++) st.set([rand(), rand(), Math.pow(rand(), 2.5), rand()], i * 4);
+
+        const layers: Layer[] = [
+            layer("stars", STAR_VS, STAR_FS, { aS: [st, 4] }, gl.POINTS, S),
+            layer("glow", "#define WIDE 5.0\n" + TAIL_VS, "#define WIDE 5.0\n" + TAIL_FS, { aC: [aC, 4], aU: [aU, 2] }, gl.TRIANGLES, N * SEG * 6),
+            layer("tail", TAIL_VS, TAIL_FS, { aC: [aC, 4], aU: [aU, 2] }, gl.TRIANGLES, N * SEG * 6),
+            layer("heads", HEAD_VS, HEAD_FS, { aC: [hC, 4] }, gl.POINTS, N),
+        ];
+
+        let W = 0;
+        let H = 0;
+        let dpr = 1;
+        let t = STILL_TIME;
+        let raf = 0;
+        let last = 0;
+        let running = false;
+        let visible = true;
+
+        const set = (u: Record<string, WebGLUniformLocation | null>, name: string, v: number | number[]) => {
+            const loc = u[name];
+            if (!loc) return;
+            if (typeof v === "number") gl.uniform1f(loc, v);
+            else if (v.length === 2) gl.uniform2f(loc, v[0], v[1]);
+            else gl.uniform3f(loc, v[0], v[1], v[2]);
+        };
+
+        const draw = () => {
+            const L = live.current;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE);
+            const a = (Math.min(175, Math.max(5, L.angle)) * Math.PI) / 180;
+            const flip = L.direction === "right" ? -1 : 1;
+            const rise = L.flow === "up" ? -1 : 1;
+            const dir = [-Math.cos(a) * flip, Math.sin(a) * rise];
+            for (const layer of layers) {
+                if (layer.count === 0) continue;
+                if (layer.kind === "stars" && !L.showStars) continue;
+                if (layer.kind === "glow" && !L.showTrailGlow) continue;
+                if (layer.kind === "heads" && !L.showHeads) continue;
+                gl.useProgram(layer.p);
+                for (const at of layer.attribs) {
+                    if (at.loc < 0) continue;
+                    gl.bindBuffer(gl.ARRAY_BUFFER, at.buf);
+                    gl.enableVertexAttribArray(at.loc);
+                    gl.vertexAttribPointer(at.loc, at.size, gl.FLOAT, false, 0, 0);
+                }
+                const u = layer.uniforms;
+                set(u, "uTime", t);
+                set(u, "uRes", [W * dpr, H * dpr]);
+                set(u, "uDpr", dpr);
+                set(u, "uDir", dir);
+                set(u, "uCurve", Math.max(0, L.curve) * flip * rise);
+                set(u, "uTail", Math.min(3, Math.max(0.05, L.tailLength)));
+                set(u, "uSize", Math.min(2, Math.max(0.5, L.meteorSize)));
+                set(u, "uBright", Math.min(2, Math.max(0.2, L.brightness)));
+                set(u, "uTwinkle", L.twinkle ? 1 : 0);
+                for (const [key, v] of Object.entries(L.palette)) set(u, key, v as number | number[]);
+                gl.drawArrays(layer.mode, 0, layer.count);
+                for (const at of layer.attribs) if (at.loc >= 0) gl.disableVertexAttribArray(at.loc);
+            }
+        };
+
+        const size = () => {
+            dpr = Math.min(live.current.quality || 1.5, window.devicePixelRatio || 1);
+            W = canvas.offsetWidth;
+            H = canvas.offsetHeight;
+            canvas.width = Math.max(1, Math.round(W * dpr));
+            canvas.height = Math.max(1, Math.round(H * dpr));
+        };
+
+        const loop = (now: number) => {
+            if (!running) return;
+            const dt = Math.min(0.05, (now - (last || now)) / 1000);
+            last = now;
+            t += dt * Math.max(0, live.current.speed);
+            draw();
+            raf = requestAnimationFrame(loop);
+        };
+        const start = () => {
+            if (running || reduceMotion || live.current.paused || !visible || document.hidden) return;
+            running = true;
+            last = 0;
+            raf = requestAnimationFrame(loop);
+        };
+        const stop = () => {
+            running = false;
+            cancelAnimationFrame(raf);
+        };
+
+        size();
+        draw();
+        redraw.current = () => {
+            if (live.current.paused) stop();
+            else start();
+            if (!running) draw();
+        };
+
+        const ro = new ResizeObserver(() => {
+            size();
+            draw();
+        });
+        ro.observe(canvas);
+        const io = new IntersectionObserver((entries) => {
+            visible = entries[0].isIntersecting;
+            if (visible) start();
+            else stop();
+        });
+        io.observe(canvas);
+        const onVisibility = () => (document.hidden ? stop() : start());
+        document.addEventListener("visibilitychange", onVisibility);
+        const onLost = (e: Event) => {
+            e.preventDefault();
+            stop();
+        };
+        canvas.addEventListener("webglcontextlost", onLost);
+        start();
+
+        return () => {
+            stop();
+            ro.disconnect();
+            io.disconnect();
+            document.removeEventListener("visibilitychange", onVisibility);
+            canvas.removeEventListener("webglcontextlost", onLost);
+            redraw.current = () => { };
+            for (const l of layers) gl.deleteProgram(l.p);
+            for (const b of buffers) gl.deleteBuffer(b);
+        };
+    }, [meteorCount, starCount, reduceMotion]);
+
+    const accent = paletteFor(accentColor, isDark).uAccent.map((v) => Math.round(v * 255)).join(", ");
+    const sectionStyle: CSSProperties = {
+        backgroundColor: backgroundColor ?? (forced ? (isDark ? defaultMeteorShowerBackgrounds.dark : defaultMeteorShowerBackgrounds.light) : undefined),
+        minHeight: typeof minHeight === "number" ? `${minHeight}px` : minHeight,
+        height: typeof height === "number" ? `${height}px` : height,
+    };
+
+    return (
+        <section className={`relative isolate flex w-full items-center justify-center overflow-hidden bg-[#fafafa] dark:bg-[#050506] ${className}`} style={sectionStyle}>
+            <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                initial={animateIn && !reduceMotion ? { opacity: 0, filter: "blur(4px)" } : false}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+            >
+                {/* Soft glow in the corner the meteors come from */}
+                {showCornerGlow && (
+                    <div
+                        className="absolute h-[900px] w-[900px] rounded-full"
+                        style={{
+                            ...(flow === "up" ? { bottom: -380 } : { top: -380 }),
+                            ...(direction === "right" ? { left: -300 } : { right: -300 }),
+                            background: `radial-gradient(closest-side, rgba(${accent}, ${isDark ? 0.16 : 0.1}), transparent)`,
+                        }}
+                    />
+                )}
+                {/* Fallback when WebGL is not available */}
+                {glFailed && (
+                    <div
+                        className="absolute inset-0"
+                        style={{ background: `radial-gradient(ellipse 70% 60% at ${direction === "right" ? "0%" : "100%"} ${flow === "up" ? "100%" : "0%"}, rgba(${accent}, ${isDark ? 0.22 : 0.12}), transparent 70%)` }}
+                    />
+                )}
+                <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
+                {showGrain && (
+                    <div
+                        className="absolute inset-0 opacity-[0.35] dark:opacity-[0.22]"
+                        style={{ backgroundImage: GRAIN, mixBlendMode: "overlay", opacity: forced ? (isDark ? 0.22 : 0.35) : undefined }}
+                    />
+                )}
+                {showVeil && (
+                    <>
+                        <div
+                            className={forced ? (isDark ? "hidden" : "absolute inset-0") : "absolute inset-0 dark:hidden"}
+                            style={{ background: "radial-gradient(ellipse 34% 30% at 50% 50%, rgba(250,250,250,0.6), transparent 100%)" }}
+                        />
+                        <div
+                            className={forced ? (isDark ? "absolute inset-0" : "hidden") : "absolute inset-0 hidden dark:block"}
+                            style={{ background: "radial-gradient(ellipse 34% 30% at 50% 50%, rgba(5,5,6,0.55), transparent 100%)" }}
+                        />
+                    </>
+                )}
+            </motion.div>
+
+            <div className={`relative z-10 w-full ${contentClassName}`}>{children}</div>
+        </section>
+    );
+}

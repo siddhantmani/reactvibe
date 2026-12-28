@@ -46,6 +46,8 @@ import { HiCheckBadge } from 'react-icons/hi2'
 import OrbitBorder from '@/public/Components/TheOrbitBorderCode/OrbitBorder'
 import LinearReveal from '@/components/LinearReveal'
 
+import profileImg from "@/public/profile/siddhantmani.png"
+
 function MonthlyYearly({ yearly, setYearly }: { yearly: boolean; setYearly: (value: boolean) => void }) {
     return (
         <motion.div
@@ -221,7 +223,7 @@ function PrimePreview() {
                     <MonthlyYearly yearly={yearly} setYearly={setYearly} />
                 </div>
 
-                <Link href="https://x.com/_siddhantmani" target='_blank' className='hidden xl:inline-block xl:scale-[93%]'>
+                <Link href="https://www.linkedin.com/in/siddhantmani" target='_blank' className='hidden xl:inline-block xl:scale-[93%]'>
 
                     <motion.div
                         initial={{ opacity: 0, filter: "blur(8px)" }}
@@ -258,7 +260,7 @@ function PrimePreview() {
                         </motion.div>
                         <div className='flex items-center gap-2'>
                             <Image
-                                src="https://pbs.twimg.com/profile_images/2047317187132850176/YWpzGVYM_400x400.jpg"
+                                src={profileImg}
                                 height={1000}
                                 width={1000}
                                 alt='alt image'
@@ -685,7 +687,7 @@ function PrimePreview() {
                 </div >
             </div>
 
-            <Link href="https://x.com/_siddhantmani" target='_blank' className='xl:hidden px-4 max-w-[100%] md:max-w-[40%] lg:max-w-[100%]'>
+            <Link href="https://www.linkedin.com/in/siddhantmani" target='_blank' className='xl:hidden px-4 max-w-[100%] md:max-w-[40%] lg:max-w-[100%]'>
 
                 <motion.div
                     initial={{ opacity: 0, filter: "blur(2px)" }}
@@ -722,7 +724,7 @@ function PrimePreview() {
                     </motion.div>
                     <div className='flex items-center gap-2'>
                         <Image
-                            src="https://pbs.twimg.com/profile_images/2047317187132850176/YWpzGVYM_400x400.jpg"
+                            src={profileImg}
                             height={1000}
                             width={1000}
                             alt='alt image'

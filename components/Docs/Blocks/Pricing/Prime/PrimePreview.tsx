@@ -46,6 +46,8 @@ import { HiCheckBadge } from 'react-icons/hi2'
 import OrbitBorder from '@/public/Components/TheOrbitBorderCode/OrbitBorder'
 import LinearReveal from '@/components/LinearReveal'
 
+import profileImg from "@/public/profile/siddhantmani.png"
+
 function MonthlyYearly({ yearly, setYearly }: { yearly: boolean; setYearly: (value: boolean) => void }) {
     return (
         <motion.div
@@ -258,7 +260,7 @@ function PrimePreview() {
                         </motion.div>
                         <div className='flex items-center gap-2'>
                             <Image
-                                src="https://media.licdn.com/dms/image/v2/D4D03AQHio9Lui0zWVw/profile-displayphoto-scale_200_200/B4DaEhtHp7IMAc-/0/1791566843909?e=1795046400&v=beta&t=ZthsVklbehW30ZS6UtYZydILjcdzGpHeZRB1t1HO7mE"
+                                src={profileImg}
                                 height={1000}
                                 width={1000}
                                 alt='alt image'
@@ -722,7 +724,7 @@ function PrimePreview() {
                     </motion.div>
                     <div className='flex items-center gap-2'>
                         <Image
-                            src="https://media.licdn.com/dms/image/v2/D4D03AQHio9Lui0zWVw/profile-displayphoto-scale_200_200/B4DaEhtHp7IMAc-/0/1791566843909?e=1795046400&v=beta&t=ZthsVklbehW30ZS6UtYZydILjcdzGpHeZRB1t1HO7mE"
+                            src={profileImg}
                             height={1000}
                             width={1000}
                             alt='alt image'

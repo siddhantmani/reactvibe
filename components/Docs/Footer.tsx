@@ -52,7 +52,8 @@ function Footer() {
                     <h1>
                         <span className={` ${footerFont.className} flex items-center px-1 dark:text-white/50 text-black/50 hover:underline hover:dark:text-white hover:text-black gap-1`}>
                             <Link
-                                href="/docs/templates/overview"
+                                href="https://github.com/sponsors/siddhantmani"
+                                target='_blank'
                                 className="flex items-center gap-1 px-1 text-black/50 hover:text-black dark:text-white/50 dark:hover:text-white transition-colors"
                             >
                                 Support React Vibe

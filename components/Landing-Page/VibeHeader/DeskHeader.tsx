@@ -69,7 +69,7 @@ function DeskHeader() {
 
                     >
                         <div>
-                            <Separator direction='vertical' className='bg-[#5e5b5b]' />
+                            <Separator direction='vertical' className='bg-[#5e5b5b] hidden md:inline-block' />
                         </div>
                     </motion.div>
 

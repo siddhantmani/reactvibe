@@ -67,7 +67,7 @@ function VibeHeroAnimation() {
                                         fill="#374151"
                                         className="text-[8px] "
                                     >
-                                        Hero Sections
+                                        Backgrounds
                                     </text>
                                 </g>
                             </g>
@@ -102,7 +102,7 @@ function VibeHeroAnimation() {
 
                                     {/* 1. The White Pill Background */}
                                     <rect
-                                        width="98"
+                                        width="60"
                                         height="28"
                                         rx="14"
                                         fill="white"
@@ -129,7 +129,7 @@ function VibeHeroAnimation() {
                                         fill="#374151"
                                         className="text-[8px] "
                                     >
-                                        SaaS Dashboards
+                                        Blocks
                                     </text>
                                 </g>
                             </g>
@@ -196,7 +196,7 @@ function VibeHeroAnimation() {
                 </div>
 
 
-                <div className='pt-30 md:pt-44 xl:pt-51 2xl:pt-65'>
+                <div className='pt-31 md:pt-44 xl:pt-51 2xl:pt-65'>
                     <div>
                         <svg
                             viewBox="0 0 800 400"
@@ -259,7 +259,7 @@ function VibeHeroAnimation() {
                             </g>
                         </svg>
                     </div>
-                    <div className='pt-20 md:pt-24 2xl:pt-30'>
+                    <div className='pt-21 md:pt-24 2xl:pt-30'>
                         <svg
                             viewBox="0 0 800 400"
                             fill="none"
@@ -287,7 +287,7 @@ function VibeHeroAnimation() {
 
                                     {/* 1. The White Pill Background */}
                                     <rect
-                                        width="105"
+                                        width="88"
                                         height="28"
                                         rx="14"
                                         fill="white"
@@ -314,7 +314,7 @@ function VibeHeroAnimation() {
                                         fill="#374151"
                                         className="text-[8px]"
                                     >
-                                        Background Effects
+                                        Dashboard UI
                                     </text>
                                 </g>
                             </g>

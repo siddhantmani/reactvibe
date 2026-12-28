@@ -6,7 +6,6 @@ import React from 'react'
 import GlowItemsPreview from './GlowItemsPreview';
 import TablePorpsForGlowItems from './TablePorpsForGlowItems';
 import { motion } from 'framer-motion'
-import BuiltWithGlow from './BuiltWithGlow';
 import Separator from '../../Separator';
 
 const OrbitFontFont = Bricolage_Grotesque({
@@ -53,9 +52,6 @@ function GlowItems() {
                     direction='horizontal'
                     className='bg-black/15 dark:bg-white/15'
                 />
-            </div>
-            <div>
-                <BuiltWithGlow />
             </div>
         </div>
     )

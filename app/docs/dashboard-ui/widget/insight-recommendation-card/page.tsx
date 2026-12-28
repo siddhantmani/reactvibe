@@ -7,9 +7,8 @@ import React from 'react'
 export const metadata: Metadata = {
     title: "React Recommendation & Insight Card | React Vibe",
     description:
-        "Build responsive React Recommendation & Insight Cards for dashboards. Perfect for Dashboard Recommendation Cards, Analytics Recommendation Cards, Budget Recommendation Cards, and smart insights.",
+        "Build responsive React Recommendation & Insight Cards for dashboards. Perfect for dashboards, Analytics, Budget Recommendation Cards, and smart insights",
 }
-
 
 function InsightRecommendationCard() {
     return (

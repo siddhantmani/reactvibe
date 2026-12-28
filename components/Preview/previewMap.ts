@@ -75,13 +75,6 @@ export const previewMap = {
     // DASHBOARD SYSTEMS
     // =========================
 
-    FinanceOverview: createPreview(
-        () =>
-            import(
-                "@/public/Dashboard-Systems/FinanceOverview/FinanceOverview"
-            )
-    ),
-
     // =========================
     // BACKGROUNDS
     // =========================

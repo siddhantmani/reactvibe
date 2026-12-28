@@ -2,9 +2,8 @@
 
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
 import { Code, Eye } from 'lucide-react';
-import React, { useRef, useState } from 'react'
+import { useState } from 'react'
 import RefrashContent from '../../RefrashContent';
-import { motion } from "framer-motion"
 import LaunchPreview from './LaunchPreview';
 import LaunchPreviewSourceCode from './LaunchPreviewSourceCode';
 import DeviceToggleGroup from '@/components/DeviceToggleGroup';
@@ -12,6 +11,7 @@ import ResizablePreview from '@/components/ResizablePreview';
 import SpotlightBackground from '@/components/SpotlightBackground';
 import RelatedBlocks from '@/components/RelatedBlocks';
 import { heroBlocks } from '@/lib/blocks/hero';
+import Separator from '../../Separator';
 
 function LaunchItemsPreview() {
     const [selectedIndex, setSelectedIndex] = useState(0);
@@ -76,7 +76,14 @@ function LaunchItemsPreview() {
                 </TabPanels>
             </TabGroup>
 
-            <div className="max-w-7xl mx-auto pb-24">
+            <div className='py-10'>
+                <Separator
+                    direction='horizontal'
+                    className='bg-black/15 dark:bg-white/15 w-full'
+                />
+            </div>
+
+            <div className="pb-24">
                 <RelatedBlocks
                     currentSlug="launch"
                     blocks={heroBlocks}

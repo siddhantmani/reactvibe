@@ -4,7 +4,7 @@ import { Metadata } from 'next'
 import React from 'react'
 
 export const metadata: Metadata = {
-    title: "React Wave Background | Animated Hero CTA | React Vibe",
+    title: "Animated Hero CTA | React Vibe",
     description: "Add a modern React wave background to your hero or CTA section. Animated flowing paths and particles create an engaging background for SaaS, startup, and product websites.",
 }
 

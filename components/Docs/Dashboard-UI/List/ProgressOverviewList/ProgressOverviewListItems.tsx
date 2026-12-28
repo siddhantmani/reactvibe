@@ -35,7 +35,7 @@ function ProgressOverviewListItems() {
             <div className='space-y-3 pt-4'>
                 <LinearReveal
                     as={'h1'}
-                    className={`${LinearRevealFont.className} font-[700] text-2xl md:text-5xl`}
+                    className={`${LinearRevealFont.className} font-[600] text-2xl md:text-5xl`}
                     Text='Progress Overview List'
                 />
 

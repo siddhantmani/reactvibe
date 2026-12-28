@@ -6,12 +6,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import LinearReveal from "@/components/LinearReveal";
 import { Bricolage_Grotesque } from "next/font/google";
-
-const LinearRevealFont = Bricolage_Grotesque({
-    weight: '700',
-    subsets: ['latin']
-});
-
+import { titleFont } from "@/lib/fonts";
 
 function DistributionBreakdownChartOpenCode() {
     // Folder & File Tree
@@ -53,7 +48,7 @@ function DistributionBreakdownChartOpenCode() {
     return (
         <div>
             <LinearReveal
-                className={`${LinearRevealFont.className} text-4xl mb-4`}
+                className={`${titleFont.className} font-[700] text-4xl mb-4`}
                 Text='Step 1'
             />
 

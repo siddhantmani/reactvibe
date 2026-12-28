@@ -6,7 +6,6 @@ export interface BlockItem {
     name: string;
     description: string;
     badge?: string;
-    tags: string[];
     preview?: React.ComponentType;
 }
 
@@ -35,12 +34,12 @@ export default function RelatedBlocks({
     if (otherBlocks.length === 0) return null;
 
     return (
-        <div className="mt-24 pt-10 border-t border-gray-200 dark:border-gray-800">
+        <div className="border-t border-gray-200 dark:border-black/10">
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 {title}
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-6">
                 {otherBlocks.map((block) => (
                     <Link
                         key={block.slug}
@@ -51,7 +50,7 @@ export default function RelatedBlocks({
                         {/* Visual Placeholder for the Preview Image/Component */}
                         <div className="h-68 z-0 bg-gray-50 dark:bg-[#020202] border-b border-gray-200 dark:border-gray-800 flex items-center justify-center p-4 relative overflow-hidden">
                             {block.preview ? (
-                                <div className="absolute top-0 left-4 h-fit w-[1000px] origin-top-left scale-[0.35] pointer-events-none">
+                                <div className="absolute top-0 left-4 h-fit w-[1250px] origin-top-left scale-[0.35] pointer-events-none">
                                     <block.preview />
                                 </div>
                             ) : (
@@ -77,18 +76,6 @@ export default function RelatedBlocks({
                             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">
                                 {block.description}
                             </p>
-
-                            {/* Tags */}
-                            <div className="mt-auto flex flex-wrap gap-2">
-                                {block.tags.map((tag) => (
-                                    <span
-                                        key={tag}
-                                        className="px-2.5 py-1 text-xs font-medium border text-gray-600 dark:text-gray-300 rounded-2xl"
-                                    >
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
                         </div>
                     </Link>
                 ))}

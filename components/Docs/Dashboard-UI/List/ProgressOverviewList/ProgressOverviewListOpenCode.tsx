@@ -5,20 +5,14 @@ import { Folder, FileCode, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import LinearReveal from "@/components/LinearReveal";
-import { Bricolage_Grotesque } from "next/font/google";
-
-const LinearRevealFont = Bricolage_Grotesque({
-    weight: '700',
-    subsets: ['latin']
-});
-
+import { titleFont } from "@/lib/fonts";
 
 function ProgressOverviewListOpenCode() {
     // Folder & File Tree
     const fileTree = {
         Components: [
             { name: "page.tsx", path: "/Dashboard-UI/List/ProgressOverviewList/page.tsx" },
-      
+
         ],
     };
 
@@ -53,7 +47,7 @@ function ProgressOverviewListOpenCode() {
     return (
         <div>
             <LinearReveal
-                className={`${LinearRevealFont.className} text-4xl mb-4`}
+                className={`${titleFont.className} font-[700] text-4xl mb-4`}
                 Text='Step 1'
             />
 
@@ -62,12 +56,12 @@ function ProgressOverviewListOpenCode() {
                 whileInView={{ opacity: 1, filter: "blur(0px)" }}
                 viewport={{
                     once: true,
-                    amount: 0.2, 
+                    amount: 0.2,
                     margin: "50px"
                 }}
                 transition={{
                     duration: 1.2,
-                    ease: [0.25, 0.46, 0.45, 0.94], 
+                    ease: [0.25, 0.46, 0.45, 0.94],
                     delay: 0.3
                 }}
 

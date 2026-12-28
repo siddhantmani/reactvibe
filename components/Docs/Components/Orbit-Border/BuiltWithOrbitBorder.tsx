@@ -10,7 +10,7 @@ import { builtWithOrbitBorder } from "@/lib/builtWithOrbitBorder";
 
 function BuiltWithOrbitBorder() {
     return (
-        <div className="space-y-8 max-w-7xl mx-auto px-2">
+        <div className="space-y-8 px-2">
             <motion.div
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 whileInView={{ opacity: 1, filter: "blur(0px)" }}
@@ -90,19 +90,6 @@ function BuiltWithOrbitBorder() {
                                             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                                                 {block.description}
                                             </p>
-
-                                        </div>
-
-                                        <div className="flex flex-wrap gap-2">
-
-                                            {block.tags?.map((tag: string) => (
-                                                <span
-                                                    key={tag}
-                                                    className="rounded-full border px-2 py-1 text-xs text-muted-foreground"
-                                                >
-                                                    {tag}
-                                                </span>
-                                            ))}
 
                                         </div>
 
