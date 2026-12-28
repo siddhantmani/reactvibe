@@ -27,9 +27,7 @@ React Vibe is a growing collection of **motion-first React components, UI blocks
 - 🦸 **Hero Sections** — Production-ready hero layouts
 - 🧩 **UI Components** — Reusable components for modern apps
 - 🧱 **UI Blocks** — Sections and complete interface patterns
-- 📊 **Dashboard Systems** — Complete dashboard interfaces and reusable UI
 - ✍️ **Text Motion** — Animated typography and text effects
-- 📦 **Templates** — Complete products and source-code templates
 
 Everything is built to be **copied, customized, and owned by you.**
 
