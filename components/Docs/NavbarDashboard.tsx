@@ -29,7 +29,7 @@ function NavbarDashboard() {
                                 <ReactVibeLogo />
                             </div>
                             <motion.div
-                                initial={{ opacity: 0, filter: "blur(8px)" }}
+                                initial={{ opacity: 0, filter: "blur(3px)" }}
                                 animate={{ opacity: 1, filter: "blur(0px)" }}
                                 whileInView={{ opacity: 1 }}
                                 viewport={{
@@ -50,8 +50,22 @@ function NavbarDashboard() {
                     </Link>
                 </button>
             </div>
-            <div className='flex items-center gap-3'>
-                <div className=''>
+            <motion.div
+                initial={{ opacity: 0, filter: "blur(3px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                whileInView={{ opacity: 1 }}
+                viewport={{
+                    once: true,
+                    amount: 0.2, // Trigger when 20% visible
+                    margin: "50px"
+                }}
+                transition={{
+                    duration: 1.2,
+                    ease: [0.25, 0.46, 0.45, 0.94], // Custom easing
+                    delay: 0.4
+                }}
+                className='flex items-center gap-3'>
+                <div className='hidden md:inline-block'>
                     <SearchForComponents />
                 </div>
                 <div className='hidden md:inline-block'>
@@ -59,14 +73,14 @@ function NavbarDashboard() {
                 </div>
                 <Separator
                     direction='vertical'
-                    className='dark:bg-white/15 bg-black/15'
+                    className='dark:bg-white/15 bg-black/15 hidden md:inline-block'
                 />
-                <div className='flex items-center gap-4'>
-                    <GithubStars />
-                    <Separator
-                        direction="vertical"
-                        className="dark:bg-white/15 bg-black/15"
-                    />
+                <GithubStars />
+                <Separator
+                    direction="vertical"
+                    className="dark:bg-white/15 bg-black/15"
+                />
+                <div className='flex items-center gap-4 hidden md:inline-block'>
                     <a
                         href="https://github.com/siddhantmani/reactvibe"
                         target="_blank"
@@ -79,7 +93,7 @@ function NavbarDashboard() {
                 <div className='lg:hidden'>
                     <MobileSidebar />
                 </div>
-            </div>
+            </motion.div>
         </div>
     )
 }

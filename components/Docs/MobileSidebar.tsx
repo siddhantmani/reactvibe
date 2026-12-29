@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Heart, Menu } from "lucide-react";
 import React, { useState } from "react";
 
 import {
@@ -18,6 +18,9 @@ import ReactVibeLogo from "../ReactVibeLogo";
 import { motion } from "framer-motion";
 import { Figtree } from "next/font/google";
 import ToggleDarkMode from "../ToggleDarkMode";
+import SearchForComponents from "./SearchForComponents";
+import GithubStars from "../GithubStars";
+import Separator from "./Separator";
 
 const ReactVibeFontLogo = Figtree({
     weight: "800",
@@ -64,8 +67,27 @@ function MobileSidebar() {
                     </div>
 
                     {/* Dark Mode Toggle */}
-                    <div className="px-3 mb-3">
+                    <div className="px-3 mb-3 flex items-center gap-4">
                         <ToggleDarkMode />
+                        <Separator
+                            direction="vertical"
+                            className="dark:bg-white/15 bg-black/15"
+                        />
+                        <SearchForComponents />
+                        <Separator
+                            direction="vertical"
+                            className="dark:bg-white/15 bg-black/15"
+                        />
+                        <div className='flex items-center gap-4'>
+                            <a
+                                href="https://github.com/siddhantmani/reactvibe"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className='flex items-center gap-1'
+                            >
+                                <Heart size={17} className='text-pink-500' /> <span className='text-[13px]'>Sponsor</span>
+                            </a>
+                        </div>
                     </div>
 
                     {/* FIXED: Sidebar takes remaining height and scrolls */}
