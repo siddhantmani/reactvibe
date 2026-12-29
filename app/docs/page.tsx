@@ -6,7 +6,15 @@ import HowItWorks from '@/components/OnlyDocs/HowItWorks'
 import USPSteps from '@/components/OnlyDocs/USPSteps'
 import WhatsInside from '@/components/OnlyDocs/WhatsInside'
 import WhatsNewOnReactVibe from '@/components/OnlyDocs/WhatsNewOnReactVibe'
+import { Metadata } from 'next'
 import React from 'react'
+
+export const metadata: Metadata = {
+  title: "React Vibe Docs: 140+ Free Animated React Components",
+  description:
+    "Get started with React Vibe, a free, open-source library of animated React components. Install Framer Motion, copy the code and paste it. No signup.",
+  alternates: { canonical: "https://reactvibe.com/docs" },
+};
 
 function DocsPage() {
   return (
