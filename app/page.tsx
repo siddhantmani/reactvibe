@@ -98,18 +98,18 @@ export default function Home() {
                 gap={20} // Space between cards, in px
                 radius={240} // Size of the cursor light, in px
                 softness={0.55} // 0 = hard edge, 1 = very soft edge
-                revealOpacity={0.30} // How bright cards get inside the light. Keep it low so the heading stays the hero
+                revealOpacity={0.40} // How bright cards get inside the light. Keep it low so the heading stays the hero
                 baseOpacity={0} // How visible cards are outside the light. 0 = only the hovered area shows
                 follow={0.12} // How quickly the light catches up with the cursor. 1 = instant, lower = smoother trail
-                idle={false} // false = nothing shows until the cursor is over the hero. true = the light drifts on its own when the cursor is away
-                // accentColor="#a78bfa" // Optional. Overrides the accent (black in light mode, white in dark mode)
+                autoplay // true = the light moves on its own, so phones see it too. false = only the cursor shows it
+                autoSpeed={140} // How fast the light moves on its own, in px per second
+                resumeDelay={1200} // How long after the cursor stops before the light moves on its own again, in ms
+                mobileBreakpoint={640} // Below this width (px) the grid switches to fixed columns that fill the screen
+                mobileColumns={3} // Columns on narrow screens. 2 = bigger cards, 4 = more cards
+                mobileGap={10} // Space between cards on narrow screens, in px
+                mobileRadius={0.6} // Size of the light on narrow screens, as a share of the screen width
                 className="" // Extra classes for the layer
               />
-
-              {/* Your hero content goes here, above the reveal */}
-              {/* <div className="relative z-10 flex h-full items-center justify-center">
-              <h1 className="text-5xl font-semibold text-zinc-900 dark:text-zinc-100">Motion-first React Components</h1>
-            </div> */}
             </section>
 
             <div className="absolute -top-10 w-full">
